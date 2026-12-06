@@ -41,9 +41,25 @@ Runtime dependency (not an install prerequisite): `oauth-verify` calls the `oaut
 | `middlewares.oauth.verifyAddress` | `http://oauth2-proxy.oauth2-proxy.svc.cluster.local/` | ForwardAuth address of `oauth-verify`. Use the oauth2-proxy root, not `/oauth2/auth`. See [Login redirect](#login-redirect). |
 | `externalServices` | `[]` | External Service, Endpoints, middleware, and route definitions. |
 | `externalServices[].endpointIP` | omitted | When set, creates an Endpoints object. When omitted, only the Service and route are created. |
+| `activeProfile` | `prod` | `prod` renders the NetworkPolicy `<release>`. `dev` renders none. `global.activeProfile` wins. |
+| `networkPolicy.apiServer.cidrs`, `port` | `[]`, `6443` | API server egress for the providers. `global.apiServerCidrs` wins. Both empty: any address on the port. |
+| `networkPolicy.extraEgress` | `[]` | More egress rules (NetworkPolicy egress rule list). |
+| `traefik.podSecurityContext` | upstream values plus `RuntimeDefault` seccomp | Pod Security `restricted`. |
 | `externalServices[].middlewares` | required | The ordered Middleware list of the route. An item with only `name` (and optional `namespace`) is a reference. An item with `spec` also creates that Middleware in the entry namespace (`namespace` must then be unset or the same). |
 
 Any `traefik.*` key goes straight to the upstream chart.
+
+## Network policy
+
+With the `prod` profile, the Traefik pods get a default deny, then:
+
+| Direction | Allowed |
+| --- | --- |
+| Ingress | Any address, on the entry point ports with `expose.default: true` in `traefik.ports` (web 8000, websecure 8443 TCP and UDP). The `traefik` (8080) and `metrics` (9100) ports stay closed. |
+| Egress | DNS; the API server; any pod in the cluster (backends: the policy of each backend decides); `endpointIP:targetPort` of each external service; `networkPolicy.extraEgress`. |
+
+There is no public internet egress. A new entry point with `expose.default: true` or a new
+external service with `endpointIP` updates the policy without a policy change.
 
 ## Login redirect
 

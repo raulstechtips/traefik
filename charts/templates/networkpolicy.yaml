@@ -1,0 +1,73 @@
+{{- if eq (include "traefik-wrapper.activeProfile" .) "prod" }}
+{{- /*
+prod only: deny all traffic to and from the Traefik pods, then allow only what they need.
+Other profiles (dev) render no NetworkPolicy.
+*/ -}}
+{{- $np := .Values.networkPolicy }}
+{{- $up := .Values.traefik }}
+{{- $apiCidrs := dig "apiServerCidrs" list (.Values.global | default dict) | default $np.apiServer.cidrs }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "traefik-wrapper.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- /* Same selector as the upstream Deployment. */}}
+      app.kubernetes.io/name: {{ $up.nameOverride | default "traefik" }}
+      app.kubernetes.io/instance: {{ $up.instanceLabelOverride | default (printf "%s-%s" .Release.Name .Release.Namespace) | trunc 63 | trimSuffix "-" }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Clients from any address (LAN, VPN, Cloudflare) on the exposed entry point ports only.
+    - ports:
+        {{- range $name, $p := $up.ports }}
+        {{- if and $p (dig "expose" "default" false $p) }}
+        - { port: {{ $p.port }}, protocol: {{ $p.protocol | default "TCP" }} }
+        {{- if dig "http3" "enabled" false $p }}
+        - { port: {{ $p.port }}, protocol: UDP }
+        {{- end }}
+        {{- end }}
+        {{- end }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    # Kubernetes API server (providers). The policy sees the node IPs, not the Service IP.
+    - {{- if $apiCidrs }}
+      to:
+        {{- range $apiCidrs }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      {{- end }}
+      ports:
+        - { port: {{ $np.apiServer.port }}, protocol: TCP }
+    # Backends: any pod in the cluster. The policy of each backend decides.
+    - to:
+        - namespaceSelector: {}
+    {{- range .Values.externalServices }}
+    {{- if .endpointIP }}
+    # External service {{ .name }}.
+    - to:
+        - ipBlock:
+            cidr: {{ .endpointIP }}/32
+      ports:
+        - { port: {{ .targetPort }}, protocol: TCP }
+    {{- end }}
+    {{- end }}
+    {{- with $np.extraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}

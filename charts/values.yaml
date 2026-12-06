@@ -25,6 +25,22 @@ middlewares:
     # request with a 302 to Keycloak that keeps the full original URL.
     verifyAddress: http://oauth2-proxy.oauth2-proxy.svc.cluster.local/
 
+# prod renders the NetworkPolicy; dev renders none. global.activeProfile wins.
+activeProfile: prod
+
+# Used only when the active profile is prod. The Traefik pods get a default deny, then:
+# ingress from any address on the exposed entry point ports (traefik.ports with expose.default);
+# egress to DNS, the API server (providers), any pod in the cluster (backends; each backend
+# policy decides), the externalServices endpoints and extraEgress.
+# The traefik (8080) and metrics (9100) ports stay closed. No public internet.
+networkPolicy:
+  apiServer:
+    # global.apiServerCidrs wins. Both empty: any address on the port.
+    cidrs: []
+    port: 6443
+  # More egress rules (NetworkPolicy egress rule list).
+  extraEgress: []
+
 # External endpoints represented by a Service, optional Endpoints, and an IngressRoute.
 # middlewares[] is the ordered route list. An item with spec also creates that Middleware in the entry namespace.
 externalServices: []
@@ -34,9 +50,6 @@ externalServices: []
 traefik:
   additionalArguments:
     - --serversTransport.insecureSkipVerify=true
-    # These duplicate the generated entry-point arguments in the live Deployment. Keep them for adoption parity.
-    - --entryPoints.redis.address=:6379/tcp
-    - --entryPoints.postgres.address=:5432/tcp
     - --entryPoints.websecure.transport.respondingTimeouts.readTimeout=0
     - --entryPoints.websecure.transport.respondingTimeouts.writeTimeout=0
     - --entryPoints.websecure.transport.respondingTimeouts.idleTimeout=300s
@@ -45,6 +58,13 @@ traefik:
     - --serversTransport.forwardingTimeouts.idleConnTimeout=300s
   deployment:
     replicas: 3
+  # The upstream pod security context plus seccomp, for Pod Security restricted.
+  podSecurityContext:
+    runAsGroup: 65532
+    runAsNonRoot: true
+    runAsUser: 65532
+    seccompProfile:
+      type: RuntimeDefault
   globalArguments:
     - --global.sendanonymoususage=false
     - --global.checknewversion=false
@@ -52,22 +72,6 @@ traefik:
     dashboard:
       enabled: false
   ports:
-    postgres:
-      expose:
-        default: true
-      exposedPort: 5432
-      port: 5432
-      protocol: TCP
-      tls:
-        enabled: true
-    redis:
-      expose:
-        default: true
-      exposedPort: 6379
-      port: 6379
-      protocol: TCP
-      tls:
-        enabled: false
     websecure:
       http3:
         enabled: true
