@@ -35,8 +35,11 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: --entryPoints.websecure.http3
+      - equal:
+          path: spec.template.spec.securityContext.seccompProfile
+          value: { type: RuntimeDefault }
 
-  - it: keeps the LoadBalancer Service and TCP entry points
+  - it: keeps the LoadBalancer Service with only the web and websecure ports
     template: charts/traefik/templates/service.yaml
     asserts:
       - equal:
@@ -48,14 +51,17 @@ tests:
       - equal:
           path: spec.externalTrafficPolicy
           value: Local
-      - contains:
+      - lengthEqual:
+          path: spec.ports
+          count: 3
+      - notContains:
           path: spec.ports
           content:
             name: postgres
             port: 5432
             protocol: TCP
             targetPort: postgres
-      - contains:
+      - notContains:
           path: spec.ports
           content:
             name: redis

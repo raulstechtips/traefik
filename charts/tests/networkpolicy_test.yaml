@@ -1,0 +1,90 @@
+suite: Prod NetworkPolicy
+templates:
+  - templates/networkpolicy.yaml
+release:
+  name: traefik
+  namespace: traefik
+values:
+  - ../ci/all-on-values.yaml
+tests:
+  - it: renders the policy for the Traefik pods with the prod profile
+    asserts:
+      - hasDocuments: { count: 1 }
+      - equal: { path: metadata.name, value: traefik }
+      - equal:
+          path: spec.podSelector.matchLabels
+          value: { app.kubernetes.io/name: traefik, app.kubernetes.io/instance: traefik-traefik }
+      - equal: { path: spec.policyTypes, value: [Ingress, Egress] }
+  - it: renders nothing with the dev profile
+    set:
+      activeProfile: dev
+    asserts:
+      - hasDocuments: { count: 0 }
+  - it: lets global.activeProfile win
+    set:
+      global.activeProfile: dev
+    asserts:
+      - hasDocuments: { count: 0 }
+  - it: allows any source on the exposed entry point ports only
+    asserts:
+      - equal:
+          path: spec.ingress
+          value:
+            - ports:
+                - { port: 8000, protocol: TCP }
+                - { port: 8443, protocol: TCP }
+                - { port: 8443, protocol: UDP }
+  - it: allows DNS, the API server, any pod and each external service
+    set:
+      global.apiServerCidrs: [198.51.100.0/24]
+    asserts:
+      - lengthEqual: { path: spec.egress, count: 4 }
+      - equal:
+          path: spec.egress[1]
+          value:
+            to:
+              - ipBlock: { cidr: 198.51.100.0/24 }
+            ports:
+              - { port: 6443, protocol: TCP }
+      - equal:
+          path: spec.egress[2]
+          value:
+            to:
+              - namespaceSelector: {}
+      - equal:
+          path: spec.egress[3]
+          value:
+            to:
+              - ipBlock: { cidr: 192.0.2.20/32 }
+            ports:
+              - { port: 8443, protocol: TCP }
+  - it: skips an external service without endpointIP
+    set:
+      externalServices:
+        - name: example
+          namespace: default
+          serviceName: example-service
+          ingressRouteName: example-ingress
+          ingressClass: traefik-external
+          entryPoints: [websecure]
+          host: example.example.test
+          tlsSecretName: fake-prod-tls
+          port: 8443
+          targetPort: 8443
+          middlewares: []
+    asserts:
+      - lengthEqual: { path: spec.egress, count: 3 }
+  - it: allows any address on the API port when no CIDR is set
+    asserts:
+      - equal:
+          path: spec.egress[1]
+          value:
+            ports:
+              - { port: 6443, protocol: TCP }
+  - it: appends extraEgress rules
+    set:
+      networkPolicy.extraEgress:
+        - to:
+            - ipBlock: { cidr: 198.51.100.0/24 }
+    asserts:
+      - lengthEqual: { path: spec.egress, count: 5 }

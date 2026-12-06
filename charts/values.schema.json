@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "additionalProperties": false,
-  "required": ["dashboard", "middlewares", "externalServices", "traefik"],
+  "required": ["activeProfile", "networkPolicy", "dashboard", "middlewares", "externalServices", "traefik"],
   "definitions": {
     "middlewareReferences": {
       "type": "array",
@@ -112,6 +112,31 @@
         }
       }
     },
-    "traefik": { "type": "object" }
+    "traefik": { "type": "object" },
+    "global": {
+      "type": "object",
+      "properties": {
+        "activeProfile": { "enum": ["prod", "dev"] },
+        "apiServerCidrs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "activeProfile": { "enum": ["prod", "dev"] },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiServer", "extraEgress"],
+      "properties": {
+        "apiServer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cidrs", "port"],
+          "properties": {
+            "cidrs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+          }
+        },
+        "extraEgress": { "type": "array", "items": { "type": "object" } }
+      }
+    }
   }
 }

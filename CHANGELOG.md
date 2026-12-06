@@ -11,7 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add a ClusterRole that aggregates to `admin`, so namespace admins such as `jenkins-deployer` can manage namespaced Traefik resources ([SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)).
 
+- Add `activeProfile` (default `prod`, `global.activeProfile` wins). With `prod`, the NetworkPolicy `<release>` denies all traffic to and from the Traefik pods, then allows ingress from any address on the exposed entry point ports, and egress to DNS, the API server, any pod in the cluster, the external service endpoints and `networkPolicy.extraEgress` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+
 ### Changed
+
+- Run Traefik with the `RuntimeDefault` seccomp profile, for Pod Security `restricted` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+
+### Removed
+
+- Remove the unused `postgres` (5432) and `redis` (6379) entry points and their LoadBalancer ports. No route used them ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 
 ### Fixed
 
