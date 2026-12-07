@@ -32,6 +32,9 @@ addressType: IPv4
 endpoints:
   - addresses:
       - {{ . | quote }}
+    # Traefik uses only endpoints marked ready or serving; an unset condition counts as false.
+    conditions:
+      ready: true
 ports:
   - name: http
     port: {{ $service.port }}
