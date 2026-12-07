@@ -42,6 +42,27 @@ tests:
           path: subsets[0].addresses[0].ip
           value: 192.0.2.20
 
+  - it: renders a ready EndpointSlice on Kubernetes 1.33 and later
+    values:
+      - ../ci/all-on-values.yaml
+    capabilities:
+      majorVersion: "1"
+      minorVersion: "34"
+    documentIndex: 1
+    asserts:
+      - isKind:
+          of: EndpointSlice
+      - equal:
+          path: metadata.labels["kubernetes.io/service-name"]
+          value: example-service
+      - equal:
+          path: endpoints[0]
+          value:
+            addresses:
+              - 192.0.2.20
+            conditions:
+              ready: true
+
   - it: creates a Middleware for a route item with a spec
     values:
       - ../ci/all-on-values.yaml
