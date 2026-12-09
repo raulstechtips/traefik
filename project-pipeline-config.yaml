@@ -3,6 +3,10 @@ project-config:
   project-description: "Helm chart that installs Traefik and its shared routing resources"
   project-namespace: traefik
   publish-targets: [ghcr]
+  argo-deploy-targets:
+    - traefik
+  argo-release-targets:
+    - traefik
   pipeline-steps:
     helm-test: true
     trivy-scan: true
