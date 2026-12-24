@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Upgrade the upstream `traefik` chart from `40.3.0` to `43.4.0`. This upgrades Traefik from `v3.7.4` to `v3.8.3`. The value `logs.access` is now `accessLog`. At shutdown, the Traefik pods accept new requests for 5 more seconds.
+
 ### Fixed
 
 ## [1.0.0] - 2026-12-24

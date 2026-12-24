@@ -4,7 +4,7 @@ Helm chart that installs Traefik and the shared routing resources used by the cl
 
 ## Purpose
 
-The chart wraps the upstream `traefik` chart `40.3.0` as a dependency. We use it only through values and never fork its templates.
+The chart wraps the upstream `traefik` chart `43.4.0` as a dependency. We use it only through values and never fork its templates.
 The dependency comes directly from `https://traefik.github.io/charts`.
 
 The wrapper owns:
@@ -14,7 +14,7 @@ The wrapper owns:
 - External endpoint definitions. Each `externalServices` entry creates a Service, an optional Endpoints object, optional extra Middlewares, and one IngressRoute.
 
 Everything else (Deployment, Service, ServiceAccount, RBAC, and IngressClass) comes from the upstream chart.
-`charts/values.yaml` lists only upstream values that differ from the `40.3.0` defaults and that are not environment-specific.
+`charts/values.yaml` lists only upstream values that differ from the `43.4.0` defaults and that are not environment-specific.
 
 The chart is published to GHCR. Argo CD installs it with values from `cluster-config` (`apps/dev/traefik.yaml`).
 
