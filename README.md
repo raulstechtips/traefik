@@ -4,7 +4,7 @@ Helm chart that installs Traefik and the shared routing resources used by the cl
 
 ## Purpose
 
-The chart wraps the upstream `traefik` chart `35.2.0` as a dependency. We use it only through values and never fork its templates.
+The chart wraps the upstream `traefik` chart `40.3.0` as a dependency. We use it only through values and never fork its templates.
 The dependency comes directly from `https://traefik.github.io/charts`.
 
 The wrapper owns:
@@ -14,7 +14,7 @@ The wrapper owns:
 - External endpoint definitions. Each `externalServices` entry creates a Service, an optional Endpoints object, optional extra Middlewares, and one IngressRoute.
 
 Everything else (Deployment, Service, ServiceAccount, RBAC, and IngressClass) comes from the upstream chart.
-`charts/values.yaml` lists only upstream values that differ from the `35.2.0` defaults and that are not environment-specific.
+`charts/values.yaml` lists only upstream values that differ from the `40.3.0` defaults and that are not environment-specific.
 
 The chart is published to GHCR. Argo CD installs it with values from `cluster-config` (`apps/dev/traefik.yaml`).
 
@@ -22,7 +22,6 @@ The chart is published to GHCR. Argo CD installs it with values from `cluster-co
 
 These must already exist:
 
-- The Traefik CRDs, only when the Argo CD Application sets `helm.skipCrds: true`. The dev Application sets it because the dev cluster had the CRDs before Argo CD managed Traefik. On a new cluster, leave `skipCrds` unset so that Argo CD installs the CRDs from the chart.
 - The TLS Secrets named by `dashboard.tlsSecretName` and each `externalServices[].tlsSecretName`.
 
 Runtime dependency (not an install prerequisite): `oauth-verify` calls the `oauth2-proxy` Service at `middlewares.oauth.verifyAddress`. Without it, Traefik installs and runs, but the routes that use `oauth-chain` (the dashboard and Longhorn) do not work until oauth2-proxy is ready. Traefik picks up the Service automatically when it appears.
@@ -92,13 +91,12 @@ One-time repository setting: **Settings > Actions > General > Workflow permissio
 1. Set the new dependency version in `charts/Chart.yaml`.
 2. Run `/opt/homebrew/bin/helm dependency update charts`.
 3. Compare the new defaults with `charts/values.yaml`.
-4. Read the upstream release notes for CRD changes. With `helm.skipCrds: true` (dev), Argo CD does not upgrade the CRDs, so apply the new CRDs from the official Traefik instructions before you sync.
+4. Read the upstream release notes for CRD changes. Argo CD installs and upgrades the Traefik CRDs from the chart, so do not set `helm.skipCrds`. The chart has no Gateway API CRDs: K3s installs them, and Traefik does not use them.
 5. Run the local wrapper checks and render-versus-live parity report.
 6. Merge, then sync the Application when ready.
 
 ## Adoption notes
 
-- The live Argo Application tracks 13 resources and no CRDs. The new Application keeps CRDs outside Argo ownership with `helm.skipCrds: true`.
 - Cluster routes normally reference `default/default-headers`, `default/strict-referrer`, and `default/oauth-*`. The wrapper therefore manages the shared set in `default`, not `traefik`.
 - The `default/default-headers` live CSP matches the operator's current working copy. The older `traefik/default-headers` CSP does not. Adoption keeps the live `default` policy.
 - The old Application tracks six `traefik/*` Middleware copies (`default-headers`, `strict-referrer`, `oauth-verify`, `oauth-signin`, `oauth-chain`, `vpn-ip-acl`). No route uses them (checked 2026-11-06), so the wrapper does not render them. On the first sync, Argo CD shows these six objects as requiring pruning. Prune them.

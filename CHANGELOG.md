@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Upgrade the upstream `traefik` chart from `35.2.0` to `40.3.0`. This upgrades Traefik from `v3.3.6` to `v3.7.4`. The values `globalArguments` and `ports.websecure.tls` are now `global` and `ports.websecure.http.tls`.
+
 - Set `argo-deploy-targets` and `argo-release-targets` in `project-pipeline-config.yaml`. When `argo-deploy` is on, a `main` build updates `argo/dev/traefik.yaml` in `cluster-config`; a release opens a `cluster-config` pull request for `argo/prod/traefik.yaml`. The library no longer uses `project-name` as a default target ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
 - Run Traefik with the `RuntimeDefault` seccomp profile, for Pod Security `restricted` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 
@@ -23,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove the unused `postgres` (5432) and `redis` (6379) entry points and their LoadBalancer ports. No route used them ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 
 ### Fixed
+
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Stop the Argo CD sync error on the Gateway API CRDs. The chart no longer contains them. K3s installs a newer version, and its admission policy blocked the older CRDs from the chart.
 
 - Unauthenticated requests on `oauth-chain` routes now get a `302` to Keycloak, and after login the browser goes back to the original app URL. Before, the browser showed a blank "Found" page and stayed on oauth2-proxy after login. `oauth-verify` now calls the oauth2-proxy root. The `oauth-signin` Middleware and the `middlewares.oauth.signIn` values are removed; prune `default/oauth-signin` on the next sync ([DEVSECOPS-200](https://raulstechtips.atlassian.net/browse/DEVSECOPS-200)).
 

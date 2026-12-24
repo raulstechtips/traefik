@@ -21,7 +21,7 @@ tests:
           value: 3
       - equal:
           path: spec.template.spec.containers[0].image
-          value: docker.io/traefik:v3.3.6
+          value: docker.io/traefik:v3.7.4
 
   - it: keeps the live CRD provider wiring
     template: charts/traefik/templates/deployment.yaml
@@ -35,6 +35,12 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: --entryPoints.websecure.http3
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --entryPoints.websecure.http.tls=true
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --global.checkNewVersion=false
       - equal:
           path: spec.template.spec.securityContext.seccompProfile
           value: { type: RuntimeDefault }
