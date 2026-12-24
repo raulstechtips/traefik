@@ -46,7 +46,7 @@ networkPolicy:
 externalServices: []
 
 # Values passed to the upstream Traefik dependency (used as-is, never forked).
-# Only keys that differ from the upstream 35.2.0 defaults are listed.
+# Only keys that differ from the upstream 40.3.0 defaults are listed.
 traefik:
   additionalArguments:
     - --serversTransport.insecureSkipVerify=true
@@ -65,9 +65,8 @@ traefik:
     runAsUser: 65532
     seccompProfile:
       type: RuntimeDefault
-  globalArguments:
-    - --global.sendanonymoususage=false
-    - --global.checknewversion=false
+  global:
+    checkNewVersion: false
   ingressRoute:
     dashboard:
       enabled: false
@@ -75,8 +74,9 @@ traefik:
     websecure:
       http3:
         enabled: true
-      tls:
-        enabled: true
+      http:
+        tls:
+          enabled: true
       # public: Cloudflare edge ranges, refreshed by .github/workflows/cloudflare-ips.yaml
       forwardedHeaders:
         trustedIPs:

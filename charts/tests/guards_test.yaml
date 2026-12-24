@@ -111,7 +111,7 @@ tests:
     values:
       - ../ci/all-on-values.yaml
     set:
-      traefik.anyUpstreamKey: x
+      traefik.priorityClassName: x
     asserts:
       - hasDocuments:
           count: 1
