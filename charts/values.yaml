@@ -46,7 +46,7 @@ networkPolicy:
 externalServices: []
 
 # Values passed to the upstream Traefik dependency (used as-is, never forked).
-# Only keys that differ from the upstream 40.3.0 defaults are listed.
+# Only keys that differ from the upstream 43.4.0 defaults are listed.
 traefik:
   additionalArguments:
     - --serversTransport.insecureSkipVerify=true
@@ -111,21 +111,19 @@ traefik:
       allowExternalNameServices: true
       publishedService:
         enabled: false
-  logs:
-    access:
-      enabled: true
-      format: json
-      fields:
-        general:
-          names:
-            StartUTC: keep
-            ClientAddr: keep
-        headers:
-          names:
-            X-Forwarded-For: keep
-            CF-Connecting-IP: keep
-            User-Agent: keep
-            Host: keep
+  accessLog:
+    enabled: true
+    format: json
+    fields:
+      names:
+        StartUTC: keep
+        ClientAddr: keep
+      headers:
+        names:
+          X-Forwarded-For: keep
+          CF-Connecting-IP: keep
+          User-Agent: keep
+          Host: keep
   service:
     spec:
       externalTrafficPolicy: Local
