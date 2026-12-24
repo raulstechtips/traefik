@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.0.0] - 2026-12-24
+
+Upgrade Traefik from v3.3.6 to v3.7.4
+
+### Added
+
 - [SWEALTH-329](https://raulstechtips.atlassian.net/browse/SWEALTH-329)
   - Add a ClusterRole that aggregates to `admin`, so namespace admins such as `jenkins-deployer` can manage namespaced Traefik resources.
 
@@ -47,5 +57,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0] - 2026-11-08
 
-[Unreleased]: https://github.com/raulstechtips/traefik/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/traefik/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/raulstechtips/traefik/compare/0.1.0...1.0.0
 [0.1.0]: https://github.com/raulstechtips/traefik/releases/tag/0.1.0
