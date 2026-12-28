@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Fixed
+
+## [1.1.1] - 2026-12-28
+
+### Changed
+
 - Dependency updates
   - Upgrade `actions/checkout` from `v4.3.1` to `v7.0.1`.
 
@@ -72,7 +78,8 @@ Upgrade Traefik from v3.3.6 to v3.7.4
 
 ## [0.1.0] - 2026-11-08
 
-[Unreleased]: https://github.com/raulstechtips/traefik/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/traefik/compare/1.1.1...HEAD
+[1.1.1]: https://github.com/raulstechtips/traefik/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/raulstechtips/traefik/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/raulstechtips/traefik/compare/0.1.0...1.0.0
 [0.1.0]: https://github.com/raulstechtips/traefik/releases/tag/0.1.0
